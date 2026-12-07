@@ -135,7 +135,7 @@ var Profit = (function () {
   var b = document.getElementById('wipe-all');
   if (!b) return;
   b.addEventListener('click', function () {
-    ['profit-calc', 'profit-plate', 'profit-tips', 'profit-theme'].forEach(Profit.del);
+    ['profit-calc', 'profit-plate', 'profit-tips', 'profit-theme', 'profit-foods'].forEach(Profit.del);
     document.documentElement.removeAttribute('data-theme');
     var l = document.querySelectorAll('.theme-label');
     for (var i = 0; i < l.length; i++) l[i].textContent = 'Ночь';

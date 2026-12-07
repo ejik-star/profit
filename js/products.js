@@ -1,22 +1,87 @@
-// Справочник КБЖУ: поиск, группы, сортировка по столбцам и тарелка дня
+// Справочник КБЖУ: поиск, группы, сортировка по столбцам, свои продукты и тарелка дня
 (function () {
   var body = document.getElementById('prod-body');
   if (!body || typeof PRODUCTS === 'undefined') return;
   var $ = function (id) { return document.getElementById(id); };
   var search = $('prod-search'), chips = $('prod-groups'), count = $('prod-count'), empty = $('prod-empty');
   var esc = Profit.esc, norm = Profit.norm, num = Profit.num;
+  var MINE_GROUP = 'Мои продукты';
   var byId = {};
-  PRODUCTS.forEach(function (p) { byId[p.id] = p; });
 
-  // группы берём из самих данных
-  var groups = [];
-  PRODUCTS.forEach(function (p) { if (groups.indexOf(p.group) < 0) groups.push(p.group); });
-  var html = '<label class="chip"><input type="radio" name="prod-group" value="" checked><span>Все <i>' + PRODUCTS.length + '</i></span></label>';
-  groups.forEach(function (g) {
-    var n = PRODUCTS.filter(function (p) { return p.group === g; }).length;
-    html += '<label class="chip"><input type="radio" name="prod-group" value="' + esc(g) + '"><span>' + esc(g) + ' <i>' + n + '</i></span></label>';
-  });
-  chips.innerHTML = html;
+  function round1(n) { return Math.round(n * 10) / 10; }
+  function parseNum(raw) {
+    var t = String(raw == null ? '' : raw).trim().replace(',', '.');
+    if (!/^\d+(\.\d+)?$/.test(t)) return NaN;
+    return parseFloat(t);
+  }
+  function atwater(p, f, c) { return Math.round(4 * p + 9 * f + 4 * c); }
+  function kcalFar(kcal, calc) { return Math.abs(kcal - calc) > Math.max(40, calc * 0.15); }
+
+  function sane(p) {
+    if (!p || typeof p.id !== 'string' || p.id.indexOf('mine-') !== 0) return false;
+    if (typeof p.name !== 'string' || !p.name.trim() || p.name.length > 80) return false;
+    if (typeof p.group !== 'string' || !p.group.trim()) return false;
+    var nums = [p.kcal, p.p, p.f, p.c];
+    for (var i = 0; i < nums.length; i++) {
+      if (typeof nums[i] !== 'number' || !isFinite(nums[i]) || nums[i] < 0) return false;
+    }
+    if (p.p + p.f + p.c > 100.05) return false;
+    return true;
+  }
+
+  var mine = Profit.get('profit-foods', []);
+  if (!Array.isArray(mine)) mine = [];
+  mine = mine.filter(sane);
+
+  function foods() {
+    return PRODUCTS.concat(mine.map(function (p) {
+      return { id: p.id, name: p.name, group: p.group, kcal: p.kcal, p: p.p, f: p.f, c: p.c, mine: true };
+    }));
+  }
+  function reindex() {
+    byId = {};
+    foods().forEach(function (p) { byId[p.id] = p; });
+  }
+  function saveMine() { Profit.set('profit-foods', mine); }
+
+  function baseGroups() {
+    var groups = [];
+    PRODUCTS.forEach(function (p) { if (groups.indexOf(p.group) < 0) groups.push(p.group); });
+    if (groups.indexOf(MINE_GROUP) < 0) groups.push(MINE_GROUP);
+    return groups;
+  }
+  function fillGroupSelect(selected) {
+    var sel = $('mine-group');
+    if (!sel) return;
+    sel.innerHTML = baseGroups().map(function (g) {
+      return '<option value="' + esc(g) + '">' + esc(g) + '</option>';
+    }).join('');
+    if (selected) sel.value = selected;
+  }
+
+  function buildChips() {
+    var current = chips.querySelector('input:checked');
+    var cur = current ? current.value : '';
+    var list = foods();
+    var groups = [];
+    list.forEach(function (p) { if (groups.indexOf(p.group) < 0) groups.push(p.group); });
+    var html = '<label class="chip"><input type="radio" name="prod-group" value="" checked><span>Все <i>' + list.length + '</i></span></label>';
+    groups.forEach(function (g) {
+      var n = list.filter(function (p) { return p.group === g; }).length;
+      html += '<label class="chip"><input type="radio" name="prod-group" value="' + esc(g) + '"><span>' + esc(g) + ' <i>' + n + '</i></span></label>';
+    });
+    chips.innerHTML = html;
+    var inputs = chips.querySelectorAll('input');
+    var found = false;
+    for (var i = 0; i < inputs.length; i++) {
+      if (inputs[i].value === cur) { inputs[i].checked = true; found = true; }
+    }
+    if (!found && inputs[0]) inputs[0].checked = true;
+  }
+
+  reindex();
+  fillGroupSelect();
+  buildChips();
 
   var sort = { key: '', dir: 1 };
   var plate = Profit.get('profit-plate', []);
@@ -29,10 +94,11 @@
   }
 
   function render() {
+    var list = foods();
     var q = norm(search.value.trim());
     var c = chips.querySelector('input:checked');
     var g = c ? c.value : '';
-    var rows = PRODUCTS.filter(function (p) {
+    var rows = list.filter(function (p) {
       return (!g || p.group === g) && (!q || norm(p.name).indexOf(q) >= 0);
     });
     if (sort.key) {
@@ -43,16 +109,20 @@
     }
     body.innerHTML = rows.map(function (p) {
       var added = inPlate(p.id) >= 0;
-      return '<tr><td><span title="FDC ID ' + p.id + '">' + esc(p.name) + '</span><br><span class="kc">' + esc(p.group) + '</span></td>' +
+      var tag = p.mine ? ' <span class="mine-tag">мой</span>' : '';
+      var ops = p.mine
+        ? '<span class="mine-ops"><button type="button" data-edit-food="' + esc(p.id) + '">изменить</button><button type="button" data-del-food="' + esc(p.id) + '">удалить</button></span>'
+        : '';
+      var title = p.mine ? 'Свой продукт, только в этом браузере' : 'FDC ID ' + p.id;
+      return '<tr' + (p.mine ? ' class="mine"' : '') + '><td><span title="' + esc(title) + '">' + esc(p.name) + '</span>' + tag + '<br><span class="kc">' + esc(p.group) + '</span>' + ops + '</td>' +
         '<td class="num">' + p.kcal + '</td><td class="num">' + num(p.p) + '</td>' +
         '<td class="num">' + num(p.f) + '</td><td class="num">' + num(p.c) + '</td>' +
-        '<td><button type="button" class="add-btn' + (added ? ' added' : '') + '" data-id="' + p.id + '" aria-label="Положить в тарелку: ' + esc(p.name) + '">' + (added ? '✓' : '+') + '</button></td></tr>';
+        '<td><button type="button" class="add-btn' + (added ? ' added' : '') + '" data-id="' + esc(p.id) + '" aria-label="Положить в тарелку: ' + esc(p.name) + '">' + (added ? '✓' : '+') + '</button></td></tr>';
     }).join('');
-    count.textContent = 'Показано ' + rows.length + ' из ' + PRODUCTS.length;
+    count.textContent = 'Показано ' + rows.length + ' из ' + list.length;
     empty.classList.toggle('show', rows.length === 0);
   }
 
-  // сортировка по клику на заголовок: по возрастанию, по убыванию, как было
   var ths = document.querySelectorAll('th.sortable');
   for (var i = 0; i < ths.length; i++) {
     ths[i].querySelector('button').addEventListener('click', function () {
@@ -68,11 +138,12 @@
     });
   }
 
-  // ---------- тарелка дня ----------
   function totals() {
     var t = { kcal: 0, p: 0, f: 0, c: 0 };
     plate.forEach(function (x) {
-      var p = byId[x.id], k = x.g / 100;
+      var p = byId[x.id];
+      if (!p) return;
+      var k = x.g / 100;
       t.kcal += p.kcal * k; t.p += p.p * k; t.f += p.f * k; t.c += p.c * k;
     });
     return t;
@@ -80,6 +151,7 @@
 
   function renderPlate(keepFocus) {
     var list = $('plate-list');
+    plate = plate.filter(function (x) { return x && byId[x.id]; });
     if (!keepFocus) {
       list.innerHTML = plate.map(function (x, i) {
         var p = byId[x.id];
@@ -110,13 +182,157 @@
     Profit.set('profit-plate', plate);
   }
 
+  // ---------- свой продукт ----------
+  var editing = '';
+  var form = $('mine-form');
+  function setErr(id, msg) {
+    var el = $(id);
+    if (el) el.textContent = msg || '';
+    var inputId = id.replace(/-err$/, '');
+    var input = $(inputId);
+    if (input && input.classList) input.classList.toggle('bad', !!msg);
+  }
+  function clearErrs() {
+    ['mine-name-err', 'mine-kcal-err', 'mine-p-err', 'mine-f-err', 'mine-c-err'].forEach(function (id) { setErr(id, ''); });
+  }
+  function showWarn() {
+    var box = $('mine-warn');
+    var p = parseNum($('mine-p').value), f = parseNum($('mine-f').value), c = parseNum($('mine-c').value), k = parseNum($('mine-kcal').value);
+    if ([p, f, c, k].some(function (n) { return isNaN(n); })) { box.hidden = true; return null; }
+    var calc = atwater(p, f, c);
+    if (kcalFar(k, calc)) {
+      box.hidden = false;
+      box.textContent = 'Ккал сильно расходятся с расчётом: белки × 4 + жиры × 9 + углеводы × 4 = ' + calc + ' ккал. Можно подставить это число.';
+    } else box.hidden = true;
+    return calc;
+  }
+  function resetForm() {
+    editing = '';
+    form.reset();
+    fillGroupSelect(MINE_GROUP);
+    clearErrs();
+    $('mine-warn').hidden = true;
+    $('mine-save').textContent = 'Сохранить';
+  }
+  function openForm(open) {
+    form.hidden = !open;
+    $('mine-open').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) $('mine-name').focus();
+  }
+  $('mine-open').addEventListener('click', function () {
+    if (form.hidden) openForm(true);
+    else { resetForm(); openForm(false); }
+  });
+  $('mine-cancel').addEventListener('click', function () { resetForm(); openForm(false); });
+  ['mine-kcal', 'mine-p', 'mine-f', 'mine-c'].forEach(function (id) {
+    $(id).addEventListener('input', showWarn);
+  });
+  $('mine-calc').addEventListener('click', function () {
+    var p = parseNum($('mine-p').value), f = parseNum($('mine-f').value), c = parseNum($('mine-c').value);
+    if ([p, f, c].some(function (n) { return isNaN(n); })) {
+      Profit.toast('Сначала впиши белки, жиры и углеводы');
+      return;
+    }
+    $('mine-kcal').value = String(atwater(p, f, c)).replace('.', ',');
+    setErr('mine-kcal-err', '');
+    showWarn();
+  });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearErrs();
+    var name = $('mine-name').value.trim().replace(/\s+/g, ' ');
+    var group = $('mine-group').value;
+    var kcal = parseNum($('mine-kcal').value);
+    var p = parseNum($('mine-p').value);
+    var f = parseNum($('mine-f').value);
+    var c = parseNum($('mine-c').value);
+    var bad = false;
+    if (!name) { setErr('mine-name-err', 'Напиши название'); bad = true; }
+    function checkNum(id, v, label) {
+      if (isNaN(v)) { setErr(id, label + ': нужно число от 0'); return true; }
+      return false;
+    }
+    if (checkNum('mine-kcal-err', kcal, 'Ккал')) bad = true;
+    if (checkNum('mine-p-err', p, 'Белки')) bad = true;
+    if (checkNum('mine-f-err', f, 'Жиры')) bad = true;
+    if (checkNum('mine-c-err', c, 'Углеводы')) bad = true;
+    if (!bad && p + f + c > 100.05) {
+      setErr('mine-c-err', 'Белки, жиры и углеводы вместе не больше 100 г');
+      bad = true;
+    }
+    if (!bad) {
+      var key = norm(name);
+      var clash = foods().some(function (item) {
+        return norm(item.name) === key && item.id !== editing;
+      });
+      if (clash) { setErr('mine-name-err', 'Такой продукт уже есть'); bad = true; }
+    }
+    if (bad) return;
+    var item = {
+      id: editing || ('mine-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
+      name: name,
+      group: group,
+      kcal: Math.round(kcal),
+      p: round1(p),
+      f: round1(f),
+      c: round1(c)
+    };
+    if (editing) {
+      mine = mine.map(function (x) { return x.id === item.id ? item : x; });
+      Profit.toast('Продукт обновлён: ' + item.name);
+    } else {
+      mine.push(item);
+      Profit.toast('Добавлен свой продукт: ' + item.name);
+    }
+    saveMine();
+    reindex();
+    resetForm();
+    openForm(false);
+    buildChips();
+    render();
+    renderPlate();
+  });
+
   body.addEventListener('click', function (e) {
+    var del = e.target.closest('[data-del-food]');
+    if (del) {
+      var id = del.getAttribute('data-del-food');
+      var gone = byId[id];
+      mine = mine.filter(function (x) { return x.id !== id; });
+      plate = plate.filter(function (x) { return x.id !== id; });
+      saveMine();
+      reindex();
+      if (editing === id) { resetForm(); openForm(false); }
+      buildChips();
+      render();
+      renderPlate();
+      Profit.toast(gone ? 'Удалён: ' + gone.name : 'Продукт удалён');
+      return;
+    }
+    var ed = e.target.closest('[data-edit-food]');
+    if (ed) {
+      var cur = mine.filter(function (x) { return x.id === ed.getAttribute('data-edit-food'); })[0];
+      if (!cur) return;
+      editing = cur.id;
+      openForm(true);
+      $('mine-name').value = cur.name;
+      fillGroupSelect(cur.group);
+      $('mine-kcal').value = String(cur.kcal);
+      $('mine-p').value = String(cur.p).replace('.', ',');
+      $('mine-f').value = String(cur.f).replace('.', ',');
+      $('mine-c').value = String(cur.c).replace('.', ',');
+      clearErrs();
+      showWarn();
+      $('mine-save').textContent = 'Сохранить изменения';
+      form.scrollIntoView({ block: 'nearest' });
+      return;
+    }
     var b = e.target.closest('.add-btn');
     if (!b) return;
-    var id = b.getAttribute('data-id');
-    var i = inPlate(id);
-    if (i >= 0) { plate[i].g += 100; Profit.toast('Ещё 100 г: ' + byId[id].name); }
-    else { plate.push({ id: id, g: 100 }); Profit.toast('В тарелке: ' + byId[id].name + ', 100 г'); }
+    var addId = b.getAttribute('data-id');
+    var i = inPlate(addId);
+    if (i >= 0) { plate[i].g += 100; Profit.toast('Ещё 100 г: ' + byId[addId].name); }
+    else { plate.push({ id: addId, g: 100 }); Profit.toast('В тарелке: ' + byId[addId].name + ', 100 г'); }
     b.classList.add('added'); b.textContent = '✓';
     renderPlate();
   });

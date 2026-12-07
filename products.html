@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>КБЖУ продуктов на 100 г и тарелка дня | PROfit</title>
-  <meta name="description" content="Калорийность, белки, жиры и углеводы 157 обычных продуктов по базе USDA. Поиск, сортировка и подсчёт КБЖУ за день.">
+  <meta name="description" content="Калорийность, белки, жиры и углеводы 300 обычных продуктов по базе USDA. Поиск, сортировка и подсчёт КБЖУ за день.">
   <meta name="theme-color" content="#f3f6f1">
   <link rel="canonical" href="https://ejik-star.github.io/profit/products.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="PROfit">
   <meta property="og:title" content="КБЖУ продуктов на 100 г и тарелка дня | PROfit">
-  <meta property="og:description" content="Калорийность, белки, жиры и углеводы 157 обычных продуктов по базе USDA. Поиск, сортировка и подсчёт КБЖУ за день.">
+  <meta property="og:description" content="Калорийность, белки, жиры и углеводы 300 обычных продуктов по базе USDA. Поиск, сортировка и подсчёт КБЖУ за день.">
   <meta property="og:url" content="https://ejik-star.github.io/profit/products.html">
   <meta property="og:image" content="https://ejik-star.github.io/profit/img/og.png">
   <meta property="og:image:width" content="1200">
@@ -42,12 +42,53 @@
   <div class="wrap">
     <img class="doodle" src="img/apple.svg" alt="" aria-hidden="true">
     <h1>КБЖУ продуктов</h1>
-    <p class="lead">Калории, белки, жиры и углеводы на 100 г. Здесь продукты, которые чаще всего покупают студенты, и те, что встречаются в таблице замен. Нажми «+», чтобы положить продукт в тарелку дня и посчитать свой рацион.</p>
+    <p class="lead">Калории, белки, жиры и углеводы на 100 г. Здесь продукты, которые чаще всего покупают студенты, и те, что встречаются в таблице замен. Нажми «+», чтобы положить продукт в тарелку дня и посчитать свой рацион. Если продукта нет в справочнике, добавь свой.</p>
   </div>
 </section>
 
 <section class="section reveal">
   <div class="wrap">
+    <div class="mine-box">
+      <button class="btn btn-second" type="button" id="mine-open" aria-expanded="false" aria-controls="mine-form">Добавить свой продукт</button>
+      <form id="mine-form" class="mine-form" hidden novalidate>
+        <div class="field wide">
+          <label for="mine-name">Название</label>
+          <input id="mine-name" type="text" maxlength="80" autocomplete="off" placeholder="например, сырники">
+          <span class="err" id="mine-name-err" aria-live="polite"></span>
+        </div>
+        <div class="field wide">
+          <label for="mine-group">Категория</label>
+          <select id="mine-group"></select>
+        </div>
+        <div class="field">
+          <label for="mine-kcal">Ккал на 100 г</label>
+          <input id="mine-kcal" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+          <span class="err" id="mine-kcal-err" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="mine-p">Белки, г</label>
+          <input id="mine-p" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+          <span class="err" id="mine-p-err" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="mine-f">Жиры, г</label>
+          <input id="mine-f" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+          <span class="err" id="mine-f-err" aria-live="polite"></span>
+        </div>
+        <div class="field">
+          <label for="mine-c">Углеводы, г</label>
+          <input id="mine-c" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+          <span class="err" id="mine-c-err" aria-live="polite"></span>
+        </div>
+        <p class="mine-warn wide" id="mine-warn" hidden></p>
+        <p class="note wide">Свой продукт хранится только в этом браузере и никуда не отправляется. На другом устройстве его не будет.</p>
+        <div class="wide mine-actions">
+          <button class="btn btn-small" type="submit" id="mine-save">Сохранить</button>
+          <button class="btn btn-second btn-small" type="button" id="mine-calc">Подставить расчётные ккал</button>
+          <button class="btn btn-ghost btn-small" type="button" id="mine-cancel">Отмена</button>
+        </div>
+      </form>
+    </div>
     <div class="tools">
       <div class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg><input class="search" id="prod-search" type="search" placeholder="Найти продукт, например «гречка»" aria-label="Поиск по продуктам" autocomplete="off"></div>
       <span class="count" id="prod-count" aria-live="polite"></span>
@@ -74,13 +115,13 @@
       </div>
       <aside class="receipt plate" id="plate" aria-labelledby="plate-title">
         <span class="tape" aria-hidden="true"></span>
-        <h2 class="rc-title" id="plate-title">ТАРЕЛКА ДНЯ</h2>
+        <h2 class="rc-title" id="plate-title">Тарелка дня</h2>
         <div class="rc-sub">сколько граммов съешь, столько и впиши</div>
         <p class="plate-empty" id="plate-empty">Пока пусто. Нажми «+» рядом с продуктом.</p>
         <ul id="plate-list"></ul>
         <div class="rc-line"></div>
         <div class="tot">
-          <div class="rc-row rc-total"><span>ККАЛ</span><span class="dots"></span><span id="pl-kcal">0</span></div>
+          <div class="rc-row rc-total"><span>Ккал</span><span class="dots"></span><span id="pl-kcal">0</span></div>
           <div class="rc-row"><span>белки</span><span class="dots"></span><span id="pl-p">0 г</span></div>
           <div class="rc-row"><span>жиры</span><span class="dots"></span><span id="pl-f">0 г</span></div>
           <div class="rc-row"><span>углеводы</span><span class="dots"></span><span id="pl-c">0 г</span></div>

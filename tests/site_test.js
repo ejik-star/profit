@@ -4,6 +4,7 @@
 const { chromium } = require('playwright-core');
 const path = require('path');
 const fs = require('fs');
+const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
 const url = (p) => 'file://' + path.join(ROOT, p);
@@ -40,7 +41,39 @@ async function readResult(page) {
   return page.evaluate(() => ['r-kcal', 'r-p', 'r-f', 'r-c'].map((id) => +document.getElementById(id).textContent));
 }
 
+function ruFood(n) {
+  const n100 = n % 100, n10 = n % 10;
+  if (n100 >= 11 && n100 <= 14) return 'продуктов';
+  if (n10 === 1) return 'продукт';
+  if (n10 >= 2 && n10 <= 4) return 'продукта';
+  return 'продуктов';
+}
+
 (async () => {
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/data.js'), 'utf8'), sandbox);
+  const catalog = sandbox.PRODUCTS;
+  const knownGroups = ['Крупы и хлеб', 'Бобовые', 'Мясо, птица, яйца', 'Рыба', 'Морепродукты', 'Молочные продукты', 'Жиры, орехи, семена', 'Овощи', 'Фрукты и ягоды', 'Сладкое и снеки', 'Напитки', 'Готовая еда и соусы'];
+  const ids = new Set(), names = new Set();
+  let dup = false, shape = true, atwater = true;
+  catalog.forEach((p) => {
+    if (ids.has(p.id) || names.has(p.name)) dup = true;
+    ids.add(p.id); names.add(p.name);
+    const nums = [p.kcal, p.p, p.f, p.c];
+    if (!p.name || !knownGroups.includes(p.group) || nums.some((n) => typeof n !== 'number' || n < 0) || p.p + p.f + p.c > 100.05) shape = false;
+    const diff = Math.abs(4 * p.p + 9 * p.f + 4 * p.c - p.kcal);
+    // у отрубей и орехов USDA считает энергию с учётом клетчатки, поэтому допуск шире, чем 4-4-9 в лоб
+    if (!(diff <= Math.max(50, p.kcal * 0.15) || (p.c >= 50 && diff <= 170))) atwater = false;
+  });
+  const groups = new Set(catalog.map((p) => p.group));
+  check('данные', '300 продуктов USDA, без дублей, все 12 групп на месте', catalog.length === 300 && !dup && shape && knownGroups.every((g) => groups.has(g)), catalog.length + ', групп ' + groups.size);
+  check('данные', 'ккал близки к расчёту Б×4 + Ж×9 + У×4', atwater);
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const productsHtml = fs.readFileSync(path.join(ROOT, 'products.html'), 'utf8');
+  const word = ruFood(catalog.length);
+  check('данные', 'число продуктов склоняется верно: ' + catalog.length + ' ' + word, indexHtml.includes('300 продуктов на 100 г') && indexHtml.includes(word + ' с КБЖУ') && productsHtml.includes('300 обычных продуктов'), word);
+
   const browser = await chromium.launch({ executablePath: CHROME, headless: true });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
@@ -206,13 +239,15 @@ async function readResult(page) {
 
   // таблица продуктов
   await page.goto(url('products.html'));
+  await page.evaluate(() => localStorage.removeItem('profit-foods'));
+  await page.reload();
   const pAll = await page.$$eval('#prod-body tr', (t) => t.length);
   await page.fill('#prod-search', 'гречка');
   const pG = await page.$$eval('#prod-body tr', (t) => t.length);
   await page.fill('#prod-search', '');
   await page.click('#prod-groups label:has-text("Рыба")');
   const pR = await page.$$eval('#prod-body tr', (t) => t.length);
-  check('доп', 'Таблица продуктов: 157, поиск и группа', pAll === 157 && pG >= 1 && pR === 11, pAll + ', гречка ' + pG + ', рыба ' + pR);
+  check('доп', 'Таблица продуктов: 300, поиск и группа', pAll === 300 && pG >= 1 && pR === 22, pAll + ', гречка ' + pG + ', рыба ' + pR);
 
 
   // ---------- версия 2: новые функции ----------
@@ -279,8 +314,8 @@ async function readResult(page) {
   check('v2', 'справочник: сортировка по калориям по убыванию', sortOk && ariaSort === 'descending', 'первая ' + top[0]);
   await page.click('th[data-key="name"] button');
   const nameOrder = await page.$$eval('#prod-body tr td:first-child', (t) => t.map((x) => x.innerText.split('\n')[0].trim()));
-  const alpha = nameOrder.length === 157 && nameOrder.every((n, i) => i === 0 || nameOrder[i - 1].localeCompare(n, 'ru') <= 0);
-  check('v2', 'справочник: сортировка по алфавиту', alpha && nameOrder[0] === 'Авокадо', nameOrder[0]);
+  const alpha = nameOrder.length === 300 && nameOrder.every((n, i) => i === 0 || nameOrder[i - 1].localeCompare(n, 'ru') <= 0);
+  check('v2', 'справочник: сортировка по алфавиту', alpha && nameOrder[0] === 'Абрикос', nameOrder[0]);
   await page.click('th[data-key="name"] button');
   await page.click('th[data-key="name"] button');
   await page.fill('#prod-search', 'гречка');
@@ -299,6 +334,73 @@ async function readResult(page) {
   check('v2', 'тарелка сохраняется после перезагрузки', plN === 2 && (await page.textContent('#pl-kcal')) === String(ek));
   await page.click('#pl-clear');
   check('v2', 'тарелку можно очистить', (await page.$$eval('#plate-list li', (t) => t.length)) === 0 && (await page.textContent('#pl-kcal')) === '0');
+
+  // свой продукт: форма, валидация, поиск, сортировка, тарелка, правка и удаление
+  await page.evaluate(() => localStorage.removeItem('profit-foods'));
+  await page.reload();
+  await page.click('#mine-open');
+  check('свои', 'форма «Добавить свой продукт» открывается и предупреждает про браузер',
+    await page.isVisible('#mine-form') && /только в этом браузере/.test(await page.textContent('#mine-form')));
+  await page.click('#mine-save');
+  check('свои', 'пустое название не сохраняется', /Напиши название/.test(await page.textContent('#mine-name-err')));
+  await page.fill('#mine-name', 'Сырники');
+  await page.selectOption('#mine-group', 'Мои продукты');
+  await page.fill('#mine-kcal', 'минус');
+  await page.fill('#mine-p', '18');
+  await page.fill('#mine-f', '10');
+  await page.fill('#mine-c', '15');
+  await page.click('#mine-save');
+  check('свои', 'вместо числа в калориях показывается ошибка', /число от 0/.test(await page.textContent('#mine-kcal-err')));
+  await page.fill('#mine-kcal', '220');
+  await page.fill('#mine-p', '40');
+  await page.fill('#mine-f', '40');
+  await page.fill('#mine-c', '40');
+  await page.click('#mine-save');
+  check('свои', 'белки, жиры и углеводы вместе не больше 100 г', /не больше 100/.test(await page.textContent('#mine-c-err')));
+  await page.fill('#mine-p', '10');
+  await page.fill('#mine-f', '10');
+  await page.fill('#mine-c', '10');
+  await page.fill('#mine-kcal', '10');
+  await page.dispatchEvent('#mine-kcal', 'input');
+  check('свои', 'сильный разрыв ккал с расчётом показывает предупреждение', await page.isVisible('#mine-warn') && /170/.test(await page.textContent('#mine-warn')));
+  await page.click('#mine-calc');
+  check('свои', 'кнопка подставляет расчётные ккал', (await page.inputValue('#mine-kcal')) === '170' && !(await page.isVisible('#mine-warn')));
+  await page.fill('#mine-kcal', '220');
+  await page.fill('#mine-p', '18');
+  await page.fill('#mine-f', '10');
+  await page.fill('#mine-c', '15');
+  await page.click('#mine-save');
+  await page.waitForSelector('#toast.show');
+  await page.fill('#prod-search', 'сырники');
+  const mineRow = await page.textContent('#prod-body');
+  check('свои', 'свой продукт в таблице с пометкой «мой» и находится поиском', /Сырники/.test(mineRow) && /мой/.test(mineRow) && (await page.$$eval('#prod-body tr', (t) => t.length)) === 1, mineRow.replace(/\s+/g, ' ').slice(0, 80));
+  await page.fill('#prod-search', '');
+  await page.click('#prod-groups label:has-text("Мои продукты")');
+  check('свои', 'свой продукт в своей категории', (await page.$$eval('#prod-body tr', (t) => t.length)) === 1);
+  await page.click('#prod-groups label:has-text("Все")');
+  await page.click('th[data-key="name"] button');
+  const withMine = await page.$$eval('#prod-body tr td:first-child span[title]', (t) => t.map((x) => x.textContent.trim()));
+  const mineSorted = withMine.length === 301 && withMine.every((n, i) => i === 0 || withMine[i - 1].localeCompare(n, 'ru') <= 0) && withMine.includes('Сырники');
+  check('свои', 'свой продукт участвует в сортировке', mineSorted, withMine.length + '');
+  await page.click('th[data-key="name"] button');
+  await page.click('th[data-key="name"] button');
+  await page.fill('#prod-search', 'сырники');
+  await page.click('#prod-body .add-btn');
+  const minePlate = await page.textContent('#pl-kcal');
+  check('свои', 'свой продукт кладётся в тарелку дня', minePlate === '220' && /Сырники/.test(await page.textContent('#plate-list')), minePlate);
+  await page.click('#prod-body [data-edit-food]');
+  await page.fill('#mine-kcal', '200');
+  await page.click('#mine-save');
+  await page.fill('#prod-search', 'сырники');
+  const edited = await page.textContent('#prod-body tr td.num');
+  check('свои', 'свой продукт можно изменить', edited.trim() === '200' && (await page.textContent('#pl-kcal')) === '200', edited.trim());
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('profit-foods')));
+  check('свои', 'свой продукт лежит в localStorage', Array.isArray(stored) && stored.length === 1 && stored[0].name === 'Сырники' && stored[0].kcal === 200);
+  await page.click('#prod-body [data-del-food]');
+  await page.fill('#prod-search', 'сырники');
+  const gone = await page.$$eval('#prod-body tr', (t) => t.length);
+  const storedAfter = await page.evaluate(() => localStorage.getItem('profit-foods'));
+  check('свои', 'свой продукт можно удалить', gone === 0 && storedAfter === '[]' && (await page.textContent('#pl-kcal')) === '0', storedAfter);
 
   // советы: отметки и случайный совет
   await page.goto(url('tips.html'));
@@ -330,12 +432,28 @@ async function readResult(page) {
   const n2 = await page.textContent('#rc-num');
   check('v2', 'чек замены на главной листается кнопками', n0 === '1 из 55' && n1 === '2 из 55' && n2 === '1 из 55', [n0, n1, n2].join(' → '));
   const facts = await page.$$eval('[data-count]', (t) => t.map((x) => x.textContent).join(','));
-  check('v2', 'цифры на главной совпадают с данными', facts === '157,55,49,33', facts);
+  check('v2', 'цифры на главной совпадают с данными', facts === '300,55,49,33', facts);
+  const labelFont = await page.evaluate(() => {
+    const label = getComputedStyle(document.querySelector('.label-mono'));
+    const foot = getComputedStyle(document.querySelector('.foot-label'));
+    const margin = getComputedStyle(document.querySelector('.toc .margin'));
+    const receipt = getComputedStyle(document.querySelector('#receipt'));
+    return {
+      label: label.fontFamily, labelT: label.textTransform, labelS: label.letterSpacing,
+      foot: foot.fontFamily, footT: foot.textTransform,
+      margin: margin.fontFamily, receipt: receipt.fontFamily
+    };
+  });
+  const uiSans = !/Profit Mono|monospace|ui-monospace/.test(labelFont.label + labelFont.foot + labelFont.margin);
+  check('шрифт', 'плашки и метки обычным шрифтом, без капса и разрядки', uiSans && labelFont.labelT === 'none' && labelFont.footT === 'none' && (labelFont.labelS === 'normal' || labelFont.labelS === '0px'), labelFont.labelT + ' ' + labelFont.labelS);
+  check('шрифт', 'внутри бумажного чека моноширинный шрифт остаётся', /Profit Mono/.test(labelFont.receipt), labelFont.receipt);
 
   // «стереть всё» на странице о проекте
   await page.goto(url('about.html'));
+  check('свои', 'на странице «О проекте» свои продукты есть в списке памяти браузера', /Свои продукты/.test(await page.textContent('main')));
+  await page.evaluate(() => localStorage.setItem('profit-foods', JSON.stringify([{ id: 'mine-test', name: 'Тест', group: 'Мои продукты', kcal: 1, p: 0, f: 0, c: 0 }])));
   await page.click('#wipe-all');
-  const left = await page.evaluate(() => ['profit-calc', 'profit-plate', 'profit-tips', 'profit-theme'].filter((k) => localStorage.getItem(k) !== null));
+  const left = await page.evaluate(() => ['profit-calc', 'profit-plate', 'profit-tips', 'profit-theme', 'profit-foods'].filter((k) => localStorage.getItem(k) !== null));
   check('v2', '«Стереть всё» убирает все данные сайта из браузера', left.length === 0, left.join(','));
 
   // доступность и мета-теги на всех страницах
