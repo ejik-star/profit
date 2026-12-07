@@ -114,7 +114,7 @@ var Profit = (function () {
   for (var j = 0; j < items.length; j++) io.observe(items[j]);
 })();
 
-// страница «О команде»: стереть всё, что сайт запомнил
+// страница «О проекте»: стереть всё, что сайт запомнил
 (function () {
   var b = document.getElementById('wipe-all');
   if (!b) return;

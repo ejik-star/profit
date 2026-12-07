@@ -410,7 +410,7 @@ th.sortable button:hover { background: rgba(255,255,255,.1); }
 .tips-bar { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-bottom: 18px; }
 .progress-mono { font-family: "Profit Mono", monospace; font-size: 14px; color: var(--muted); }
 
-/* команда: журнал группы */
+/* карточки людей больше не используются */
 .team { border: 2px solid var(--line); background: var(--sheet); }
 .person { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 16px; padding: 18px 16px; border-bottom: 1px solid var(--grid); }
 .person:last-child { border-bottom: 0; }
@@ -488,7 +488,7 @@ th.sortable button:hover { background: rgba(255,255,255,.1); }
   .nav a::after { left: 0; right: auto; width: 60px; bottom: 6px; }
   .theme-btn { margin-left: 0; height: 46px; padding: 0 14px; }
   .doodle.d3 { display: none; }
-  .page-head h1 { padding-right: 64px; }
+  .page-head h1, .page-head .lead { padding-right: 72px; }
   .page-head .doodle { width: 52px; right: 16px; top: 22px; }
   .tools { gap: 8px 18px; }
 }
