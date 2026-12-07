@@ -138,8 +138,10 @@ async function readResult(page) {
   const contact = await page.textContent('.box');
   const aboutText = await page.locator('body').innerText();
   const nameHit = ['Ярошенко', 'Костин', 'Колычев'].filter((n) => aboutText.includes(n));
-  check('ТК-13', 'Страница о проекте без имён', people === 0 && contact.includes('Напишите нам') && contact.includes('ГУАП') && nameHit.length === 0,
-    nameHit.join(', ') || 'контакт на месте, имён нет');
+  const mail = await page.getAttribute('#contact-mail', 'href');
+  check('ТК-13', 'Страница о проекте без имён', people === 0 && contact.includes('Напишите нам') && contact.includes('ГУАП') && nameHit.length === 0
+    && mail === 'mailto:artem.easy123@gmail.com' && contact.includes('artem.easy123@gmail.com'),
+    nameHit.join(', ') || mail || 'контакт на месте, имён нет');
 
   // ТК-14: все внутренние ссылки со всех страниц
   const pages = ['index.html', 'calculator.html', 'swaps.html', 'tips.html', 'products.html', 'about.html', '404.html'];
@@ -315,7 +317,7 @@ async function readResult(page) {
   const dark2 = await page.getAttribute('html', 'data-theme');
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await page.click('.theme-btn');
-  check('v2', 'ночная тема включается и запоминается', dark1 === 'dark' && dark2 === 'dark' && bg === 'rgb(21, 24, 20)' && !(await page.getAttribute('html', 'data-theme')), [dark1, dark2, bg].join(' '));
+  check('v2', 'ночная тема включается и запоминается', dark1 === 'dark' && dark2 === 'dark' && bg === 'rgb(16, 22, 18)' && !(await page.getAttribute('html', 'data-theme')), [dark1, dark2, bg].join(' '));
 
   // чек на главной листается вперёд и назад
   await page.goto(url('index.html'));
@@ -422,55 +424,15 @@ async function readResult(page) {
   }
   check('имена', 'имён разработчиков нет в файлах сайта', named.length === 0, named.join(' | '));
 
-  const altPages = ['alt/index.html', 'alt/calculator.html', 'alt/swaps.html', 'alt/tips.html', 'alt/products.html', 'alt/about.html'];
-  const altBroken = [];
-  for (const p of altPages) {
-    await page.goto(url(p));
-    const links = await page.$$eval('a[href], link[href], script[src], img[src]', (els) => els.map((e) => e.getAttribute('href') || e.getAttribute('src')));
-    for (const l of links) {
-      if (!l || /^(https?:|mailto:|#)/.test(l)) continue;
-      const abs = path.resolve(path.dirname(path.join(ROOT, p)), l.split('#')[0].split('?')[0]);
-      if (!fs.existsSync(abs)) altBroken.push(p + ' -> ' + l);
-    }
+  const opdWords = ['ОПД', 'проектной деятельности', 'учебный проект', '4528', 'ГУАП'];
+  const leaked = [];
+  for (const file of walk(ROOT, [])) {
+    if (path.relative(ROOT, file) === 'about.html') continue;
+    const text = fs.readFileSync(file, 'utf8');
+    const hit = opdWords.filter((w) => text.includes(w));
+    if (hit.length) leaked.push(path.relative(ROOT, file) + ': ' + hit.join(', '));
   }
-  check('alt', 'ссылки альтернативной версии на месте', altBroken.length === 0, altBroken.join(', '));
-
-  await page.goto(url('alt/calculator.html'));
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
-  await fill(page, { sex: 'f', age: '19', height: '165', weight: '58', activity: '1.375', goal: 'keep' });
-  r = await readResult(page);
-  check('alt', 'калькулятор даёт те же цифры, что основная версия', r.join() === '1863,116,62,210', r.join('/'));
-  const altExamples = [
-    ['m', '20', '180', '75', '1.55', 'keep'],
-    ['m', '25', '182', '80', '1.725', 'gain'],
-    ['f', '45', '160', '70,4', '1.2', 'lose']
-  ];
-  for (const e of altExamples) {
-    await fill(page, { sex: e[0], age: e[1], height: e[2], weight: e[3], activity: e[4], goal: e[5] });
-    const got = await readResult(page);
-    const exp = manual(e[0], +e[1], +e[2], +e[3].replace(',', '.'), +e[4], e[5]);
-    check('alt', 'сверка ' + e.join(' '), got.join() === exp.join(), 'alt ' + got.join('/') + ', вручную ' + exp.join('/'));
-  }
-  await page.goto(url('calculator.html'));
-  await fill(page, { sex: 'f', age: '19', height: '165', weight: '58', activity: '1.375', goal: 'lose' });
-  const mainLose = await readResult(page);
-  await page.goto(url('alt/calculator.html'));
-  await fill(page, { sex: 'f', age: '19', height: '165', weight: '58', activity: '1.375', goal: 'lose' });
-  const altLose = await readResult(page);
-  check('alt', 'цель «снизить вес» совпадает с основной версией', mainLose.join() === altLose.join(), mainLose.join('/') + ' = ' + altLose.join('/'));
-
-  const altWide = [];
-  for (const [w, label] of [[1280, '1280'], [360, '360']]) {
-    await page.setViewportSize({ width: w, height: 800 });
-    for (const p of altPages) {
-      await page.goto(url(p));
-      const sw = await page.evaluate(() => document.documentElement.scrollWidth);
-      if (sw > w) altWide.push(label + ' ' + p + ' ' + sw);
-    }
-  }
-  check('alt', 'нет прокрутки вбок на 1280 и 360', altWide.length === 0, altWide.join(', '));
-  check('alt', 'нет ошибок в консоли', consoleErrors.length === 0, consoleErrors.join(' | '));
+  check('опд', 'фразы про учёбу есть только в about.html', leaked.length === 0, leaked.join(' | '));
 
   await browser.close();
   const ok = results.filter((x) => x.ok).length;

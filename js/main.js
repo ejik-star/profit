@@ -80,7 +80,7 @@ var Profit = (function () {
       if (l) l.textContent = dark ? 'День' : 'Ночь';
       btns[i].title = dark ? 'Включить дневную тему' : 'Включить ночную тему';
     }
-    if (meta) meta.setAttribute('content', dark ? '#151814' : '#f7f2e6');
+    if (meta) meta.setAttribute('content', dark ? '#101612' : '#f3f6f1');
   }
   for (var i = 0; i < btns.length; i++) {
     btns[i].addEventListener('click', function () {
