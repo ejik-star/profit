@@ -583,7 +583,28 @@ th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
   margin-top: 26px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.12); color: rgba(213, 230, 218, .75);
 }
-.footer .up { min-height: 44px; display: inline-flex; align-items: center; }
+.footer .up {
+  position: fixed; z-index: 45; bottom: 24px;
+  left: calc(50% + 560px + 16px);
+  width: 52px; height: 52px; min-height: 0; padding: 0;
+  border-radius: 50%; background: var(--btn); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none; box-shadow: 0 10px 24px rgba(15, 138, 64, .32);
+  opacity: 0; pointer-events: none; transform: translateY(8px);
+  transition: opacity .25s var(--ease), transform .25s var(--ease);
+}
+.footer .up.is-on { opacity: 1; pointer-events: auto; transform: none; }
+.footer .up:hover { background: var(--btn-hover); color: #fff; }
+.up-ring { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); transform: rotate(-90deg); }
+.up-track, .up-prog { fill: none; stroke-width: 2.4; }
+.up-track { stroke: rgba(255, 255, 255, .35); }
+.up-prog { stroke: #fff; stroke-linecap: round; stroke-dasharray: 116.24; stroke-dashoffset: calc(116.24 * (1 - var(--p, 0))); }
+.up-arrow { position: relative; width: 22px; height: 22px; }
+@media (max-width: 1248px) {
+  .footer .up { left: auto; right: 14px; bottom: 14px; width: 44px; height: 44px; }
+  .up-arrow { width: 18px; height: 18px; }
+}
+body:has(.plate-fab.show) .footer .up { bottom: 74px; }
 
 @media (min-width: 640px) {
   .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -703,13 +724,22 @@ th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
 #receipt .rc-name { padding: 0 0 6px 12px; color: var(--slip-muted); }
 #receipt .rc-line { height: 0; margin: 8px 0; border-top: 2px dashed var(--slip-ink); background: none; }
 #receipt .barcode {
-  display: block; height: 34px; margin-top: 12px;
-  background: repeating-linear-gradient(90deg, var(--slip-ink) 0 2px, transparent 2px 4px, var(--slip-ink) 4px 7px, transparent 7px 9px, var(--slip-ink) 9px 10px, transparent 10px 14px);
+  display: block; height: 34px; margin-top: 12px; background: none;
+}
+#receipt .rc-nav {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 44px;
+  align-items: center;
+}
+#receipt .rc-count {
+  margin: 0; text-align: center; min-width: 4.2em;
+  font-family: "Profit Mono", ui-monospace, monospace; font-size: 13px; color: var(--slip-ink);
 }
 #receipt .rc-nav button {
   border-radius: 0; border: 2px solid var(--slip-ink); background: transparent;
   color: var(--slip-ink); font-family: "Profit Mono", monospace;
+  font-size: 13px; padding: 0 6px; white-space: nowrap;
 }
+#receipt #rc-rand { width: 44px; padding: 0; }
 #receipt .rc-nav button:hover { background: var(--tape); color: var(--slip-ink); }
 #receipt .stamp {
   top: auto; right: 14px; bottom: 112px;

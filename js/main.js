@@ -114,6 +114,22 @@ var Profit = (function () {
   for (var j = 0; j < items.length; j++) io.observe(items[j]);
 })();
 
+// кнопка «наверх»: появляется после прокрутки, кольцо показывает прогресс
+(function () {
+  var up = document.querySelector('.up');
+  if (!up) return;
+  function onScroll() {
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - doc.clientHeight;
+    var y = window.scrollY || doc.scrollTop || 0;
+    var p = max > 0 ? Math.min(1, y / max) : 0;
+    up.style.setProperty('--p', String(Math.round(p * 1000) / 1000));
+    up.classList.toggle('is-on', y > 280);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+})();
+
 // страница «О проекте»: стереть всё, что сайт запомнил
 (function () {
   var b = document.getElementById('wipe-all');
