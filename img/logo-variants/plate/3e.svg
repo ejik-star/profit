@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 32" role="img" aria-label="3e: Буква P, петля из трёх дуг">
+  <style>
+    @font-face { font-family: "Unbounded"; src: url("../../../fonts/Unbounded.woff2") format("woff2"); font-weight: 200 900; font-display: block; }
+    .pro { fill: #142119; }
+    .fit { fill: #0f8a40; }
+    @media (prefers-color-scheme: dark) {
+      .pro { fill: #f4faf6; }
+      .fit { fill: #c8f25a; }
+    }
+    text { font-family: "Unbounded", sans-serif; font-weight: 500; font-size: 18px; letter-spacing: -0.04em; }
+</style>
+  <g id="mark"><rect width="32" height="32" rx="10" fill="#0f8a40"/>
+  <rect x="5.9" y="5.35" width="4.3" height="21.3" rx="2.15" fill="#f7fff8"/>
+  <path d="M13.72 5.78A7.35 7.35 0 0 1 23.63 8.26L20.41 10.27A3.55 3.55 0 0 0 15.62 9.08Z" fill="#f7fff8"/>
+  <path d="M24.53 10.37A7.35 7.35 0 0 1 19.43 19.22L18.38 15.56A3.55 3.55 0 0 0 20.84 11.29Z" fill="#c8f25a"/>
+  <path d="M17.14 19.5A7.35 7.35 0 0 1 10.05 12.15L13.85 12.15A3.55 3.55 0 0 0 17.28 15.7Z" fill="#F3B61F"/></g>
+  <text x="40" y="22"><tspan class="pro">PRO</tspan><tspan class="fit">fit</tspan></text>
+</svg>
