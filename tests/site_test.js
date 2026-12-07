@@ -113,7 +113,7 @@ async function readResult(page) {
   const bud10 = await page.$$eval('#swaps-body tr', (t) => t.length);
   const rubAll = await page.$$eval('#swaps-body tr', (t) => t.every((x) => x.querySelector('.rub')));
   const legend = await page.textContent('.page-head .lead');
-  check('ТК-10', 'Бюджетные замены', all10 === 27 && bud10 === 21 && rubAll && legend.includes('Значком'), 'всего ' + all10 + ', бюджетных ' + bud10);
+  check('ТК-10', 'Бюджетные замены', all10 === 55 && bud10 === 49 && rubAll && legend.includes('Значком'), 'всего ' + all10 + ', бюджетных ' + bud10);
   await page.fill('#swap-search', 'абракадабра');
   const empty = await page.isVisible('#swap-empty');
   check('доп', 'Пустой поиск показывает подсказку', empty);
@@ -126,18 +126,20 @@ async function readResult(page) {
   // ТК-11
   await page.click('#nav a:has-text("Советы")');
   const tips = await page.$$eval('.tip', (t) => t.length);
-  check('ТК-11', 'Переход к советам', page.url().endsWith('tips.html') && tips === 13, tips + ' карточек');
+  check('ТК-11', 'Переход к советам', page.url().endsWith('tips.html') && tips === 33, tips + ' карточек');
 
   // ТК-12
   await page.click('main a.btn:has-text("Посчитать КБЖУ")');
   check('ТК-12', 'Возврат в калькулятор', page.url().endsWith('calculator.html'));
 
   // ТК-13
-  await page.click('#nav a:has-text("О команде")');
-  const people = await page.$$eval('.person', (t) => t.map((x) => x.innerText));
+  await page.click('#nav a:has-text("О проекте")');
+  const people = await page.$$eval('.person', (t) => t.length);
   const contact = await page.textContent('.box');
-  check('ТК-13', 'Страница о команде', people.length === 3 && people.every((p) => p.length > 30) && contact.includes('Напишите нам'),
-    'контакт пока плашка, вписывает команда');
+  const aboutText = await page.locator('body').innerText();
+  const nameHit = ['Ярошенко', 'Костин', 'Колычев'].filter((n) => aboutText.includes(n));
+  check('ТК-13', 'Страница о проекте без имён', people === 0 && contact.includes('Напишите нам') && contact.includes('ГУАП') && nameHit.length === 0,
+    nameHit.join(', ') || 'контакт на месте, имён нет');
 
   // ТК-14: все внутренние ссылки со всех страниц
   const pages = ['index.html', 'calculator.html', 'swaps.html', 'tips.html', 'products.html', 'about.html', '404.html'];
@@ -162,9 +164,9 @@ async function readResult(page) {
   await fill(page, { sex: 'm', age: '20', height: '180', weight: '75', activity: '1.55', goal: 'keep' }); clicks += 2;
   r = await readResult(page);
   await page.click('#result a:has-text("Чем заменить вредное")'); clicks++;
-  const okSwap = (await page.$$eval('#swaps-body tr', (t) => t.length)) === 27;
+  const okSwap = (await page.$$eval('#swaps-body tr', (t) => t.length)) === 55;
   await page.click('#nav a:has-text("Советы")'); clicks++;
-  const okTip = (await page.$$eval('.tip', (t) => t.length)) === 13;
+  const okTip = (await page.$$eval('.tip', (t) => t.length)) === 33;
   const m15 = manual('m', 20, 180, 75, 1.55, 'keep');
   check('ТК-15', 'Полный сценарий', r.join() === m15.join() && okSwap && okTip,
     'около ' + clicks + ' кликов (без ввода текста), ' + (Date.now() - t0) + ' мс автотеста');
@@ -208,7 +210,7 @@ async function readResult(page) {
   await page.fill('#prod-search', '');
   await page.click('#prod-groups label:has-text("Рыба")');
   const pR = await page.$$eval('#prod-body tr', (t) => t.length);
-  check('доп', 'Таблица продуктов: 93, поиск и группа', pAll === 93 && pG >= 1 && pR === 6, pAll + ', гречка ' + pG + ', рыба ' + pR);
+  check('доп', 'Таблица продуктов: 157, поиск и группа', pAll === 157 && pG >= 1 && pR === 11, pAll + ', гречка ' + pG + ', рыба ' + pR);
 
 
   // ---------- версия 2: новые функции ----------
@@ -256,12 +258,12 @@ async function readResult(page) {
   await page.click('#swap-cats label:has-text("Все")');
   await page.selectOption('#swap-sort', 'save');
   const diffs = await page.$$eval('#swaps-body .diff', (t) => t.map((x) => +x.textContent.replace('−', '-').replace(/[^\d-]/g, '')));
-  check('v2', 'замены: сортировка по экономии калорий', diffs.length === 27 && diffs.every((d, i) => i === 0 || diffs[i - 1] <= d), 'первая ' + diffs[0] + ', последняя ' + diffs[diffs.length - 1]);
+  check('v2', 'замены: сортировка по экономии калорий', diffs.length === 55 && diffs.every((d, i) => i === 0 || diffs[i - 1] <= d), 'первая ' + diffs[0] + ', последняя ' + diffs[diffs.length - 1]);
   const bjuShown = await page.$$eval('#swaps-body tr:first-child .bju', (t) => t.length);
   check('v2', 'у замен показаны Б/Ж/У из справочника', bjuShown === 2);
   await page.fill('#swap-search', 'абракадабра');
   await page.click('#swap-reset');
-  check('v2', 'кнопка «сбрось фильтры» возвращает все 27', (await page.$$eval('#swaps-body tr', (t) => t.length)) === 27 && (await page.inputValue('#swap-search')) === '');
+  check('v2', 'кнопка «сбрось фильтры» возвращает все 55', (await page.$$eval('#swaps-body tr', (t) => t.length)) === 55 && (await page.inputValue('#swap-search')) === '');
   await page.goto(url('swaps.html') + '#' + encodeURIComponent('майонез'));
   const hashRows = await page.$$eval('#swaps-body tr', (t) => t.length);
   check('v2', 'ссылка swaps.html#майонез сразу ищет', hashRows === 1, hashRows + '');
@@ -274,8 +276,9 @@ async function readResult(page) {
   const ariaSort = await page.getAttribute('th[data-key="kcal"]', 'aria-sort');
   check('v2', 'справочник: сортировка по калориям по убыванию', sortOk && ariaSort === 'descending', 'первая ' + top[0]);
   await page.click('th[data-key="name"] button');
-  const firstName = await page.textContent('#prod-body tr:first-child td:first-child');
-  check('v2', 'справочник: сортировка по алфавиту', /^Апельсин/.test(firstName), firstName.slice(0, 20));
+  const nameOrder = await page.$$eval('#prod-body tr td:first-child', (t) => t.map((x) => x.innerText.split('\n')[0].trim()));
+  const alpha = nameOrder.length === 157 && nameOrder.every((n, i) => i === 0 || nameOrder[i - 1].localeCompare(n, 'ru') <= 0);
+  check('v2', 'справочник: сортировка по алфавиту', alpha && nameOrder[0] === 'Авокадо', nameOrder[0]);
   await page.click('th[data-key="name"] button');
   await page.click('th[data-key="name"] button');
   await page.fill('#prod-search', 'гречка');
@@ -299,11 +302,11 @@ async function readResult(page) {
   await page.goto(url('tips.html'));
   await page.click('#tip-2 .tried');
   await page.reload();
-  check('v2', 'советы: отметка «уже пробую» сохраняется', (await page.isChecked('#tip-2 input')) && (await page.textContent('#tip-progress')).includes('1 из 13'), await page.textContent('#tip-progress'));
+  check('v2', 'советы: отметка «уже пробую» сохраняется', (await page.isChecked('#tip-2 input')) && (await page.textContent('#tip-progress')).includes('1 из 33'), await page.textContent('#tip-progress'));
   await page.click('#tip-random');
   check('v2', 'кнопка «случайный совет» подсвечивает стикер', (await page.$$eval('.tip.flash', (t) => t.length)) === 1);
   await page.click('#tip-reset');
-  check('v2', 'отметки можно снять', (await page.textContent('#tip-progress')).includes('0 из 13'));
+  check('v2', 'отметки можно снять', (await page.textContent('#tip-progress')).includes('0 из 33'));
 
   // тема
   await page.click('.theme-btn');
@@ -323,11 +326,11 @@ async function readResult(page) {
   await page.click('#rc-prev');
   await page.waitForTimeout(250);
   const n2 = await page.textContent('#rc-num');
-  check('v2', 'чек замены на главной листается кнопками', n0 === '1 из 27' && n1 === '2 из 27' && n2 === '1 из 27', [n0, n1, n2].join(' → '));
+  check('v2', 'чек замены на главной листается кнопками', n0 === '1 из 55' && n1 === '2 из 55' && n2 === '1 из 55', [n0, n1, n2].join(' → '));
   const facts = await page.$$eval('[data-count]', (t) => t.map((x) => x.textContent).join(','));
-  check('v2', 'цифры на главной совпадают с данными', facts === '93,27,21,13', facts);
+  check('v2', 'цифры на главной совпадают с данными', facts === '157,55,49,33', facts);
 
-  // «стереть всё» на странице о команде
+  // «стереть всё» на странице о проекте
   await page.goto(url('about.html'));
   await page.click('#wipe-all');
   const left = await page.evaluate(() => ['profit-calc', 'profit-plate', 'profit-tips', 'profit-theme'].filter((k) => localStorage.getItem(k) !== null));
@@ -398,6 +401,76 @@ async function readResult(page) {
 
   check('консоль', 'нет ошибок в консоли', consoleErrors.length === 0, consoleErrors.join(' | '));
   check('приватность', 'нет запросов на чужие сайты (счётчиков, шрифтов, CDN)', outside.length === 0, outside.slice(0, 3).join(', '));
+
+  // альтернативное оформление: те же цифры калькулятора и нет имён
+  const banned = ['Ярошенко', 'Костин', 'Колычев'];
+  function walk(dir, acc) {
+    for (const name of fs.readdirSync(dir)) {
+      if (name === 'node_modules' || name === 'site_test_result.txt' || name === 'site_test.js') continue;
+      const p = path.join(dir, name);
+      const st = fs.statSync(p);
+      if (st.isDirectory()) walk(p, acc);
+      else if (/\.(html|css|js|txt|xml)$/.test(name)) acc.push(p);
+    }
+    return acc;
+  }
+  const named = [];
+  for (const file of walk(ROOT, [])) {
+    const text = fs.readFileSync(file, 'utf8');
+    const hit = banned.filter((n) => text.includes(n));
+    if (hit.length) named.push(path.relative(ROOT, file) + ': ' + hit.join(', '));
+  }
+  check('имена', 'имён разработчиков нет в файлах сайта', named.length === 0, named.join(' | '));
+
+  const altPages = ['alt/index.html', 'alt/calculator.html', 'alt/swaps.html', 'alt/tips.html', 'alt/products.html', 'alt/about.html'];
+  const altBroken = [];
+  for (const p of altPages) {
+    await page.goto(url(p));
+    const links = await page.$$eval('a[href], link[href], script[src], img[src]', (els) => els.map((e) => e.getAttribute('href') || e.getAttribute('src')));
+    for (const l of links) {
+      if (!l || /^(https?:|mailto:|#)/.test(l)) continue;
+      const abs = path.resolve(path.dirname(path.join(ROOT, p)), l.split('#')[0].split('?')[0]);
+      if (!fs.existsSync(abs)) altBroken.push(p + ' -> ' + l);
+    }
+  }
+  check('alt', 'ссылки альтернативной версии на месте', altBroken.length === 0, altBroken.join(', '));
+
+  await page.goto(url('alt/calculator.html'));
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await fill(page, { sex: 'f', age: '19', height: '165', weight: '58', activity: '1.375', goal: 'keep' });
+  r = await readResult(page);
+  check('alt', 'калькулятор даёт те же цифры, что основная версия', r.join() === '1863,116,62,210', r.join('/'));
+  const altExamples = [
+    ['m', '20', '180', '75', '1.55', 'keep'],
+    ['m', '25', '182', '80', '1.725', 'gain'],
+    ['f', '45', '160', '70,4', '1.2', 'lose']
+  ];
+  for (const e of altExamples) {
+    await fill(page, { sex: e[0], age: e[1], height: e[2], weight: e[3], activity: e[4], goal: e[5] });
+    const got = await readResult(page);
+    const exp = manual(e[0], +e[1], +e[2], +e[3].replace(',', '.'), +e[4], e[5]);
+    check('alt', 'сверка ' + e.join(' '), got.join() === exp.join(), 'alt ' + got.join('/') + ', вручную ' + exp.join('/'));
+  }
+  await page.goto(url('calculator.html'));
+  await fill(page, { sex: 'f', age: '19', height: '165', weight: '58', activity: '1.375', goal: 'lose' });
+  const mainLose = await readResult(page);
+  await page.goto(url('alt/calculator.html'));
+  await fill(page, { sex: 'f', age: '19', height: '165', weight: '58', activity: '1.375', goal: 'lose' });
+  const altLose = await readResult(page);
+  check('alt', 'цель «снизить вес» совпадает с основной версией', mainLose.join() === altLose.join(), mainLose.join('/') + ' = ' + altLose.join('/'));
+
+  const altWide = [];
+  for (const [w, label] of [[1280, '1280'], [360, '360']]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    for (const p of altPages) {
+      await page.goto(url(p));
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+      if (sw > w) altWide.push(label + ' ' + p + ' ' + sw);
+    }
+  }
+  check('alt', 'нет прокрутки вбок на 1280 и 360', altWide.length === 0, altWide.join(', '));
+  check('alt', 'нет ошибок в консоли', consoleErrors.length === 0, consoleErrors.join(' | '));
 
   await browser.close();
   const ok = results.filter((x) => x.ok).length;
