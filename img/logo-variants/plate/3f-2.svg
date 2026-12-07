@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 148 32" role="img" aria-label="3f-2: буква P, вилка зубцами вниз, пирог без зазоров">
+  <style>
+    @font-face { font-family: "Unbounded"; src: url("../../../fonts/Unbounded.woff2") format("woff2"); font-weight: 200 900; font-display: block; }
+    .pro { fill: #142119; }
+    .fit { fill: #0f8a40; }
+    @media (prefers-color-scheme: dark) {
+      .pro { fill: #f4faf6; }
+      .fit { fill: #c8f25a; }
+    }
+    text { font-family: "Unbounded", sans-serif; font-weight: 500; font-size: 18px; letter-spacing: -0.04em; }
+</style>
+  <g id="mark"><rect width="32" height="32" rx="10" fill="#0f8a40"/><path d="M17.6 11.6L17.5 3.6A8 8 0 0 1 25.6 11.7Z" fill="#f7fff8"/><path d="M17.6 11.6L25.6 11.5A8 8 0 0 1 15.04 19.18Z" fill="#c8f25a"/><path d="M17.6 11.6L15.22 19.24A8 8 0 0 1 17.7 3.6Z" fill="#F3B61F"/><path d="M17.6 11.6L17.6 3.45M17.6 11.6L25.75 11.6M17.6 11.6L15.08 19.35" fill="none" stroke="#0f8a40" stroke-width="0.7" stroke-linecap="butt"/><circle cx="17.6" cy="11.6" r="8" fill="none" stroke="#f7fff8" stroke-width="0.95"/><g fill="#f7fff8"><rect x="7.6" y="3.7" width="3.6" height="15.85" rx="1.70"/><rect x="4" y="18.30" width="10" height="2.05" rx="0.7"/><rect x="4" y="19.20" width="2" height="8.30" rx="1.00"/><rect x="8" y="19.20" width="2" height="8.30" rx="1.00"/><rect x="12" y="19.20" width="2" height="8.30" rx="1.00"/></g></g>
+  <text x="40" y="22"><tspan class="pro">PRO</tspan><tspan class="fit">fit</tspan></text>
+</svg>
