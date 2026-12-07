@@ -721,10 +721,10 @@ th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
 #receipt .stamp.on { opacity: .92; transform: rotate(-8deg); }
 .facts b, .kcal, .hl, .toc .n { color: var(--accent); }
 
-/* контурные иконки: цвет темы через currentColor */
-.hero, .deco-host { position: relative; }
-.deco { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-.hero .wrap { position: relative; z-index: 1; }
+/* контурные иконки на всю главную, под текстом */
+#main { position: relative; }
+#main > section { position: relative; z-index: 1; }
+.page-deco { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
 .deco-i {
   position: absolute;
   left: var(--x); top: var(--y);
@@ -750,14 +750,14 @@ th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
     to { transform: translateY(var(--d, -22px)) rotate(var(--r, 0deg)); }
   }
 }
-@media (max-width: 1099px) {
-  .deco-i.desk { display: none; }
-}
 @media (max-width: 759px) {
-  .deco-i { display: none; }
-  .deco-i.keep { display: block; width: 36px; height: 36px; }
-  .hero .deco-i.keep { left: auto; right: 12px; top: 2px; }
-  .deco-host .deco-i.keep { left: auto; right: 14px; top: 6px; }
+  .deco-i.desk { display: none; }
+  .deco-i.keep { width: 32px; height: 32px; }
+  .page-deco .deco-i.keep:nth-child(1) { left: 8%; top: 16%; }
+  .page-deco .deco-i.keep:nth-child(4) { left: 74%; top: 9%; }
+  .page-deco .deco-i.keep:nth-child(8) { left: 70%; top: 38%; }
+  .page-deco .deco-i.keep:nth-child(12) { left: 6%; top: 62%; }
+  .page-deco .deco-i.keep:nth-child(13) { left: 74%; top: 82%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

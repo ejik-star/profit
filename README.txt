@@ -69,3 +69,4 @@ PROfit, сайт о здоровом питании
   fonts/ProfitMono-Regular.woff2: урезанная версия PT Mono (ParaType, SIL OFL 1.1). У PT Mono в лицензии есть зарезервированные имена, поэтому изменённый файл переименован в Profit Mono, как требует пункт 3 OFL. Копирайт ParaType внутри файла сохранён.
   Тексты лицензий лежат рядом в fonts/OFL_*.txt.
   Рисунки в img/ (чипсы, попкорн, яблоко, бутылка, морковь, тарелка, логотип) нарисованы нами в SVG. Фотографий на сайте нет.
+  Контурные иконки на главной взяты из Lucide (ISC): apple, carrot, salad, egg, fish, wheat, cherry, banana, citrus, milk, cookie, utensils, scale. Copyright (c) Lucide Icons and Contributors. Разрешено использовать, копировать и менять при сохранении текста лицензии. Иконки встроены в index.html, отдельных файлов нет.
