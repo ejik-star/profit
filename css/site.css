@@ -201,8 +201,7 @@ p { margin: 0 0 12px; }
 .hl { color: var(--green-ink); }
 .label-mono {
   display: inline-flex; align-items: center;
-  font-family: "Profit Mono", ui-monospace, monospace;
-  font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  font-family: inherit; font-size: 14px; font-weight: 650;
   color: var(--green-ink); background: var(--green-soft);
   border-radius: 999px; padding: 6px 12px; margin-bottom: 16px;
 }
@@ -259,7 +258,7 @@ p { margin: 0 0 12px; }
 :root[data-theme="dark"] .receipt { box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .06); }
 .rc-title {
   font-family: "Unbounded", sans-serif; font-weight: 500; font-size: 15px;
-  letter-spacing: .08em; text-align: left; margin: 0 0 2px; color: var(--ink);
+  text-align: left; margin: 0 0 2px; color: var(--ink);
 }
 #receipt .rc-title, #receipt .rc-sub { padding-right: 112px; }
 .rc-sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
@@ -282,7 +281,7 @@ p { margin: 0 0 12px; }
 .receipt .rc-body.swap { opacity: 0; }
 .stamp {
   position: absolute; top: 18px; right: 18px;
-  font-family: "Profit Mono", monospace; font-size: 11px; letter-spacing: .06em;
+  font-family: inherit; font-size: 13px; font-weight: 650;
   color: var(--green-ink); background: var(--green-soft);
   border-radius: 999px; padding: 4px 8px;
   opacity: 0; transform: translateY(-4px); transition: opacity .25s, transform .25s; pointer-events: none;
@@ -328,7 +327,7 @@ p { margin: 0 0 12px; }
 .toc p { grid-column: 2; margin: 0; color: var(--muted); font-size: 15px; }
 .toc .margin {
   grid-column: 2; justify-self: start; margin-top: 8px;
-  font-family: "Profit Mono", monospace; font-size: 12px; color: var(--green-ink);
+  font-family: inherit; font-size: 13px; font-weight: 650; color: var(--green-ink);
   background: var(--green-soft); border-radius: 999px; padding: 3px 8px;
 }
 
@@ -436,7 +435,7 @@ p { margin: 0 0 12px; }
 .how ul { padding-left: 18px; }
 .how li { margin-bottom: 4px; }
 .formula {
-  font-family: "Profit Mono", monospace; font-size: 14px;
+  font-family: inherit; font-size: 15px; font-weight: 650;
   background: var(--green-soft); border-radius: 16px; padding: 14px 16px; margin: 12px 0; overflow-x: auto;
 }
 
@@ -448,6 +447,34 @@ p { margin: 0 0 12px; }
   transition: opacity .2s, transform .25s var(--ease); max-width: calc(100% - 32px); text-align: center;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* свой продукт в справочнике */
+.mine-box { margin: 0 0 16px; }
+.mine-form {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px;
+  margin-top: 12px; padding: 16px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
+}
+.mine-form .wide { grid-column: 1 / -1; }
+.mine-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.mine-warn {
+  margin: 0; padding: 10px 12px; border-radius: 14px;
+  background: color-mix(in srgb, #e6a317 16%, var(--card));
+  color: var(--ink); font-size: 14px; font-weight: 650;
+}
+.mine-tag {
+  display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px;
+  background: var(--green-soft); color: var(--green-ink);
+  font-family: inherit; font-size: 13px; font-weight: 700; vertical-align: 1px;
+}
+.mine-ops { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px; }
+.mine-ops button {
+  background: none; border: 0; padding: 0; min-height: 32px;
+  color: var(--green-ink); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer;
+}
+@media (max-width: 719px) {
+  .mine-form { grid-template-columns: 1fr; }
+}
 
 /* поиск, чипы, таблицы */
 .tools { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 12px; }
@@ -465,7 +492,7 @@ p { margin: 0 0 12px; }
   display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px;
   border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-weight: 700; font-size: 14px; white-space: nowrap;
 }
-.chip span i { font-style: normal; font-family: "Profit Mono", monospace; font-size: 12px; color: var(--muted); font-weight: 400; }
+.chip span i { font-style: normal; font-family: inherit; font-size: 13px; color: var(--muted); font-weight: 600; }
 .chip input:checked + span { background: var(--btn); color: #fff; border-color: var(--btn); }
 .chip input:checked + span i { color: rgba(255,255,255,.8); }
 .chip input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 3px; }
@@ -484,7 +511,7 @@ p { margin: 0 0 12px; }
 .table td.num, .table th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .table tbody tr:hover td { background: var(--green-soft); }
 .kc { color: var(--muted); font-size: 13px; white-space: nowrap; }
-.bju { display: block; font-family: "Profit Mono", monospace; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.bju { display: block; font-family: inherit; font-size: 13px; color: var(--muted); margin-top: 2px; }
 .to-name { font-weight: 800; color: var(--green-ink); }
 .diff { display: inline-block; font-variant-numeric: tabular-nums; font-weight: 800; font-size: 13.5px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
 .diff.minus { color: var(--green-ink); background: var(--green-soft); }
@@ -535,7 +562,7 @@ th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
 
 /* советы */
 .tips-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 16px; }
-.progress-mono { font-family: "Profit Mono", monospace; font-size: 13px; color: var(--muted); }
+.progress-mono { font-family: inherit; font-size: 14px; color: var(--muted); }
 .fridge { background: none; border: 0; padding: 0; }
 .tips { display: grid; gap: 12px; counter-reset: tip; }
 .tip {
@@ -546,7 +573,7 @@ th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
 .tip h3::before {
   counter-increment: tip; content: counter(tip, decimal-leading-zero);
   display: block; margin-bottom: 8px;
-  font-family: "Profit Mono", monospace; font-size: 12px; font-weight: 400; letter-spacing: .08em; color: var(--green-ink);
+  font-family: inherit; font-size: 13px; font-weight: 650; color: var(--green-ink);
 }
 .tip p { margin: 0 0 12px; color: var(--muted); }
 .tip .tried { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 14px; font-weight: 700; cursor: pointer; }
@@ -574,7 +601,7 @@ th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
 .footer .logo b { color: var(--lime); }
 .foot-grid { display: grid; gap: 26px; }
 .foot-label {
-  font-family: "Profit Mono", monospace; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  font-family: inherit; font-size: 14px; font-weight: 650;
   color: rgba(213, 230, 218, .7); margin: 0 0 10px;
 }
 .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
@@ -583,7 +610,28 @@ th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
   margin-top: 26px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.12); color: rgba(213, 230, 218, .75);
 }
-.footer .up { min-height: 44px; display: inline-flex; align-items: center; }
+.footer .up {
+  position: fixed; z-index: 45; bottom: 24px;
+  left: calc(50% + 560px + 16px);
+  width: 52px; height: 52px; min-height: 0; padding: 0;
+  border-radius: 50%; background: var(--btn); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none; box-shadow: 0 10px 24px rgba(15, 138, 64, .32);
+  opacity: 0; pointer-events: none; transform: translateY(8px);
+  transition: opacity .25s var(--ease), transform .25s var(--ease);
+}
+.footer .up.is-on { opacity: 1; pointer-events: auto; transform: none; }
+.footer .up:hover { background: var(--btn-hover); color: #fff; }
+.up-ring { position: absolute; inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); transform: rotate(-90deg); }
+.up-track, .up-prog { fill: none; stroke-width: 2.4; }
+.up-track { stroke: rgba(255, 255, 255, .35); }
+.up-prog { stroke: #fff; stroke-linecap: round; stroke-dasharray: 116.24; stroke-dashoffset: calc(116.24 * (1 - var(--p, 0))); }
+.up-arrow { position: relative; width: 22px; height: 22px; }
+@media (max-width: 1248px) {
+  .footer .up { left: auto; right: 14px; bottom: 14px; width: 44px; height: 44px; }
+  .up-arrow { width: 18px; height: 18px; }
+}
+body:has(.plate-fab.show) .footer .up { bottom: 74px; }
 
 @media (min-width: 640px) {
   .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -657,7 +705,7 @@ th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
   .table.cardlike tbody tr:hover td { background: transparent; }
   .table.cardlike td::before {
     content: attr(data-label); display: block;
-    font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+    font-size: 13px; color: var(--muted);
   }
   .table.cardlike td.inline { display: inline-block; width: auto; margin-right: 12px; }
   .table.products { min-width: 560px; }
@@ -703,13 +751,22 @@ th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
 #receipt .rc-name { padding: 0 0 6px 12px; color: var(--slip-muted); }
 #receipt .rc-line { height: 0; margin: 8px 0; border-top: 2px dashed var(--slip-ink); background: none; }
 #receipt .barcode {
-  display: block; height: 34px; margin-top: 12px;
-  background: repeating-linear-gradient(90deg, var(--slip-ink) 0 2px, transparent 2px 4px, var(--slip-ink) 4px 7px, transparent 7px 9px, var(--slip-ink) 9px 10px, transparent 10px 14px);
+  display: block; height: 34px; margin-top: 12px; background: none;
+}
+#receipt .rc-nav {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 44px;
+  align-items: center;
+}
+#receipt .rc-count {
+  margin: 0; text-align: center; min-width: 4.2em;
+  font-family: "Profit Mono", ui-monospace, monospace; font-size: 13px; color: var(--slip-ink);
 }
 #receipt .rc-nav button {
   border-radius: 0; border: 2px solid var(--slip-ink); background: transparent;
   color: var(--slip-ink); font-family: "Profit Mono", monospace;
+  font-size: 13px; padding: 0 6px; white-space: nowrap;
 }
+#receipt #rc-rand { width: 44px; padding: 0; }
 #receipt .rc-nav button:hover { background: var(--tape); color: var(--slip-ink); }
 #receipt .stamp {
   top: auto; right: 14px; bottom: 112px;
