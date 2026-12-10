@@ -265,7 +265,7 @@ p { margin: 0 0 12px; }
 .rc-row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 5px 0; }
 .rc-row .dots { display: none; }
 .rc-name { font-size: 15px; padding: 0 0 8px; color: var(--ink); font-weight: 700; }
-.was { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--muted); font-weight: 600; }
+.was { color: var(--muted); font-weight: 600; }
 .rc-line { height: 1px; background: var(--line); margin: 8px 0; border: 0; }
 .rc-total { font-weight: 800; font-size: 16px; }
 .rc-why { font-size: 13.5px; color: var(--muted); margin-top: 8px; min-height: 40px; }
