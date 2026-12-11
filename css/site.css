@@ -540,6 +540,7 @@ th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
 .prod-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
 .prod-layout > * { min-width: 0; }
 .plate { margin: 0; }
+.plate-head, .plate-foot, .plate-scroll { min-width: 0; }
 .plate-empty { color: var(--muted); font-size: 14px; }
 .plate ul { list-style: none; margin: 0; padding: 0; }
 .plate li { display: grid; grid-template-columns: minmax(0, 1fr) 76px 36px; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -631,7 +632,9 @@ th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
   .footer .up { left: auto; right: 14px; bottom: 14px; width: 44px; height: 44px; }
   .up-arrow { width: 18px; height: 18px; }
 }
-body:has(.plate-fab.show) .footer .up { bottom: 74px; }
+@media (max-width: 979px) {
+  body:has(.plate-fab.show) .footer .up { bottom: 74px; }
+}
 
 @media (min-width: 640px) {
   .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -677,13 +680,48 @@ body:has(.plate-fab.show) .footer .up { bottom: 74px; }
   .result-empty b { color: var(--ink); font-size: 18px; }
   .calc:has(.result.show) .result-empty { display: none; }
   .prod-layout { grid-template-columns: minmax(0, 1fr) 320px; }
-  .plate { position: sticky; top: calc(var(--header-h) + 12px); }
+  /* Список продуктов прокручивается внутри карточки, шапка и итог с кнопками остаются на виду. */
+  .plate {
+    --plate-gap: 12px;
+    position: sticky;
+    top: calc(var(--header-h) + var(--plate-gap));
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-height: calc(100vh - var(--header-h) - var(--plate-gap) * 2);
+    max-height: calc(100dvh - var(--header-h) - var(--plate-gap) * 2);
+    /* Если шапка и итог выше окна, карточка прокручивается целиком, а не обрезается. */
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .plate-head, .plate-foot { flex-shrink: 0; }
+  .plate-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink) 42%, transparent) transparent;
+  }
+  .plate-scroll:has(#plate-list li) { min-height: 72px; }
+  .plate-scroll::-webkit-scrollbar { width: 10px; }
+  .plate-scroll::-webkit-scrollbar-track { background: transparent; }
+  .plate-scroll::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--ink) 42%, transparent);
+    border-radius: 999px;
+  }
   .plate-fab, .plate-fab.show { display: none; }
   .chips { flex-wrap: wrap; overflow: visible; }
 }
 @media (min-width: 980px) and (max-width: 1120px) {
   .nav a { padding: 0 8px; font-size: 13.5px; }
   .theme-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+}
+/* Кнопка «наверх» в этом диапазоне стоит в правом нижнем углу и закрывала бы итог тарелки. */
+@media (min-width: 980px) and (max-width: 1248px) {
+  .plate { max-height: calc(100vh - var(--header-h) - 78px); max-height: calc(100dvh - var(--header-h) - 78px); }
 }
 @media (max-width: 390px) {
   .wrap { padding: 0 14px; }
@@ -826,6 +864,8 @@ body:has(.plate-fab.show) .footer .up { bottom: 74px; }
   .header, .footer, .strip, .skip, .burger, .tools, .chips, .result-tools, .result-links, .plate-tools, .plate-fab, .add-btn, .toast, .hero-art, .tips-bar, .tried { display: none !important; }
   body { background: #fff; color: #000; }
   .result.show, .receipt { display: block !important; box-shadow: none; border: 1px solid #000; }
+  .plate { position: static; max-height: none; overflow: visible; }
+  .plate-scroll { overflow: visible; max-height: none; }
   body.print-result .page-head, body.print-result #calc-form, body.print-result .form-err, body.print-result .how, body.print-result .result-empty { display: none !important; }
   body.print-plate .page-head, body.print-plate .table-box, body.print-plate .small, body.print-plate .empty, body.print-plate .tools { display: none !important; }
   .tip { break-inside: avoid; box-shadow: none; }
