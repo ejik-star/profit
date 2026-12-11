@@ -335,6 +335,68 @@ function ruFood(n) {
   await page.click('#pl-clear');
   check('v2', 'тарелку можно очистить', (await page.$$eval('#plate-list li', (t) => t.length)) === 0 && (await page.textContent('#pl-kcal')) === '0');
 
+  // длинная тарелка не должна уезжать за нижний край окна: список крутится, итог и кнопки остаются на виду
+  await page.evaluate(() => {
+    const ids = [...document.querySelectorAll('#prod-body .add-btn')].slice(0, 16).map((b) => b.getAttribute('data-id'));
+    localStorage.setItem('profit-plate', JSON.stringify(ids.map((id) => ({ id, g: 100 }))));
+  });
+  await page.reload();
+  await page.waitForSelector('#plate-list li:nth-child(16)');
+  await page.waitForFunction(() => getComputedStyle(document.querySelector('.prod-layout').closest('section')).transform === 'none');
+  const plateScroll = await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    const plate = document.getElementById('plate');
+    window.scrollTo(0, plate.getBoundingClientRect().top + window.scrollY);
+    const scroll = document.querySelector('.plate-scroll');
+    const vh = window.innerHeight;
+    const pr = plate.getBoundingClientRect();
+    const buttons = ['pl-copy', 'pl-print', 'pl-clear'].map((id) => {
+      const r = document.getElementById(id).getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= vh + 1;
+    });
+    const titleTop = document.getElementById('plate-title').getBoundingClientRect().top;
+    scroll.scrollTop = scroll.scrollHeight;
+    const sr = scroll.getBoundingClientRect();
+    const last = document.querySelector('#plate-list li:last-child').getBoundingClientRect();
+    const up = document.querySelector('.up').getBoundingClientRect();
+    const clear = document.getElementById('pl-clear').getBoundingClientRect();
+    const overlap = Math.max(0, Math.min(clear.bottom, up.bottom) - Math.max(clear.top, up.top)) > 2
+      && Math.max(0, Math.min(clear.right, up.right) - Math.max(clear.left, up.left)) > 2;
+    return {
+      top: Math.round(pr.top),
+      bottom: Math.round(pr.bottom),
+      y: window.scrollY,
+      vh,
+      stuck: pr.top < 120 && pr.bottom <= vh + 2,
+      scrolls: scroll.scrollHeight > scroll.clientHeight + 8,
+      buttons: buttons.every(Boolean),
+      title: titleTop > 60 && titleTop < 140,
+      lastIn: last.bottom <= sr.bottom + 2 && last.top >= sr.top - 1,
+      overlap
+    };
+  });
+  check('v2', 'длинная тарелка помещается в окно: список прокручивается, кнопки на виду',
+    plateScroll.stuck && plateScroll.scrolls && plateScroll.buttons && plateScroll.title && plateScroll.lastIn && !plateScroll.overlap,
+    JSON.stringify(plateScroll));
+  await page.setViewportSize({ width: 1100, height: 768 });
+  await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = 'auto';
+    const plate = document.getElementById('plate');
+    window.scrollTo(0, plate.getBoundingClientRect().top + window.scrollY);
+  });
+  const plateNarrow = await page.evaluate(() => {
+    const vh = window.innerHeight;
+    const clear = document.getElementById('pl-clear').getBoundingClientRect();
+    const up = document.querySelector('.up').getBoundingClientRect();
+    const plate = document.getElementById('plate').getBoundingClientRect();
+    const ix = Math.max(0, Math.min(clear.right, up.right) - Math.max(clear.left, up.left));
+    const iy = Math.max(0, Math.min(clear.bottom, up.bottom) - Math.max(clear.top, up.top));
+    return plate.bottom <= vh + 2 && clear.bottom <= vh + 2 && !(ix > 2 && iy > 2);
+  });
+  check('v2', 'на узком окне кнопка «наверх» не закрывает итог тарелки', plateNarrow);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.click('#pl-clear');
+
   // свой продукт: форма, валидация, поиск, сортировка, тарелка, правка и удаление
   await page.evaluate(() => localStorage.removeItem('profit-foods'));
   await page.reload();
