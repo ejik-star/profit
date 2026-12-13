@@ -115,25 +115,31 @@
       </div>
       <aside class="receipt plate" id="plate" aria-labelledby="plate-title">
         <span class="tape" aria-hidden="true"></span>
-        <h2 class="rc-title" id="plate-title">Тарелка дня</h2>
-        <div class="rc-sub">сколько граммов съешь, столько и впиши</div>
-        <p class="plate-empty" id="plate-empty">Пока пусто. Нажми «+» рядом с продуктом.</p>
-        <ul id="plate-list"></ul>
-        <div class="rc-line"></div>
-        <div class="tot">
-          <div class="rc-row rc-total"><span>Ккал</span><span class="dots"></span><span id="pl-kcal">0</span></div>
-          <div class="rc-row"><span>белки</span><span class="dots"></span><span id="pl-p">0 г</span></div>
-          <div class="rc-row"><span>жиры</span><span class="dots"></span><span id="pl-f">0 г</span></div>
-          <div class="rc-row"><span>углеводы</span><span class="dots"></span><span id="pl-c">0 г</span></div>
+        <div class="plate-head">
+          <h2 class="rc-title" id="plate-title">Тарелка дня</h2>
+          <div class="rc-sub">сколько граммов съешь, столько и впиши</div>
         </div>
-        <div id="plate-norm-box">
-          <div class="bar" id="pl-bar"><i style="width:0"></i></div>
-          <div class="plate-norm" id="pl-norm">Посчитай норму в <a href="calculator.html">калькуляторе</a>, и здесь будет видно, сколько от неё набралось.</div>
+        <div class="plate-scroll">
+          <p class="plate-empty" id="plate-empty">Пока пусто. Нажми «+» рядом с продуктом.</p>
+          <ul id="plate-list"></ul>
         </div>
-        <div class="plate-tools">
-          <button type="button" id="pl-copy">Скопировать</button>
-          <button type="button" id="pl-print">Распечатать</button>
-          <button type="button" id="pl-clear">Очистить</button>
+        <div class="plate-foot">
+          <div class="rc-line"></div>
+          <div class="tot">
+            <div class="rc-row rc-total"><span>Ккал</span><span class="dots"></span><span id="pl-kcal">0</span></div>
+            <div class="rc-row"><span>белки</span><span class="dots"></span><span id="pl-p">0 г</span></div>
+            <div class="rc-row"><span>жиры</span><span class="dots"></span><span id="pl-f">0 г</span></div>
+            <div class="rc-row"><span>углеводы</span><span class="dots"></span><span id="pl-c">0 г</span></div>
+          </div>
+          <div id="plate-norm-box">
+            <div class="bar" id="pl-bar"><i style="width:0"></i></div>
+            <div class="plate-norm" id="pl-norm">Посчитай норму в <a href="calculator.html">калькуляторе</a>, и здесь будет видно, сколько от неё набралось.</div>
+          </div>
+          <div class="plate-tools">
+            <button type="button" id="pl-copy">Скопировать</button>
+            <button type="button" id="pl-print">Распечатать</button>
+            <button type="button" id="pl-clear">Очистить</button>
+          </div>
         </div>
       </aside>
     </div>
